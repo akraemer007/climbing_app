@@ -85,6 +85,26 @@
                 {% endif %}
             </div>
 
+            <div class="form-group">
+                <div class="toggle-group">
+                    <label class="toggle-label">{{ form.is_wishlist.label.text }}</label>
+                    <label class="toggle-switch">
+                        {{ form.is_wishlist(class="toggle-input") }}
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <div class="toggle-group">
+                    <label class="toggle-label">{{ form.is_project.label.text }}</label>
+                    <label class="toggle-switch">
+                        {{ form.is_project(class="toggle-input") }}
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+            </div>
+
             <div class="form-actions">
                 {{ form.submit(class="btn btn-primary") }}
                 <a href="{{ url_for('main.routes') }}" class="btn btn-secondary">Cancel</a>

@@ -1,7 +1,7 @@
-from flask import Blueprint, render_template, redirect, url_for, flash, request
+from flask import Blueprint, render_template, redirect, url_for, flash, request, jsonify
 from flask_login import login_required, current_user
 from app import db
-from app.models import Route, Attempt
+from app.models import Route, Attempt, UserRoute
 from app.forms import RouteForm, AttemptForm
 from datetime import date
 
@@ -93,10 +93,13 @@ def log_search():
 @login_required
 def routes():
     """Routes list page - display all non-archived routes"""
+    # Check filter type: 'all', 'projects', or 'wishlists'
+    filter_type = request.args.get('filter', 'all')
+
     # Get all non-archived routes
     all_routes = Route.query.filter_by(archived=False).all()
 
-    # Calculate status color and last attempt date for each route
+    # Calculate status color, last attempt date, and project/wishlist status for each route
     routes_with_status = []
     for route in all_routes:
         # Get the most recent attempt for this route by current user
@@ -105,24 +108,41 @@ def routes():
             user_id=current_user.id
         ).order_by(Attempt.attempt_date.desc()).first()
 
+        # Get UserRoute entry to check if it's a project or wishlist
+        user_route = UserRoute.query.filter_by(
+            user_id=current_user.id,
+            route_id=route.id
+        ).first()
+
+        is_project = user_route.is_project if user_route else False
+        is_wishlist = user_route.is_wishlist if user_route else False
+
+        # Apply filter
+        if filter_type == 'projects' and not is_project:
+            continue
+        elif filter_type == 'wishlists' and not is_wishlist:
+            continue
+
         route_data = {
             'route': route,
             'status': get_route_status(route, current_user.id),
-            'last_attempted': last_attempt.attempt_date if last_attempt else None
+            'last_attempted': last_attempt.attempt_date if last_attempt else None,
+            'is_project': is_project,
+            'is_wishlist': is_wishlist
         }
         routes_with_status.append(route_data)
 
-    # Sort by last attempted date (most recent first), routes with no attempts at the end
+    # Sort by:
+    # 1. Routes with attempts first (by last attempted, most recent first)
+    # 2. Routes without attempts second (by set_date, most recent first)
     routes_with_status.sort(
-        key=lambda x: (x['last_attempted'] is None, x['last_attempted']),
-        reverse=True
-    )
-    # Reverse the None sorting: we want None at the end, not beginning
-    routes_with_status.sort(
-        key=lambda x: (x['last_attempted'] is None, -(x['last_attempted'].toordinal() if x['last_attempted'] else 0))
+        key=lambda x: (
+            x['last_attempted'] is None,  # False (has attempts) comes before True (no attempts)
+            -(x['last_attempted'].toordinal() if x['last_attempted'] else x['route'].set_date.toordinal())
+        )
     )
 
-    return render_template('routes.html', routes=routes_with_status)
+    return render_template('routes.html', routes=routes_with_status, filter_type=filter_type)
 
 
 @bp.route('/routes/new', methods=['GET', 'POST'])
@@ -142,6 +162,19 @@ def route_new():
             field_notes=form.field_notes.data
         )
         db.session.add(route)
+        db.session.flush()  # Get route.id before creating UserRoute
+
+        # Create UserRoute entry if wishlist or project is checked
+        if form.is_wishlist.data or form.is_project.data:
+            user_route = UserRoute(
+                user_id=current_user.id,
+                route_id=route.id,
+                is_wishlist=form.is_wishlist.data,
+                is_project=form.is_project.data,
+                wishlist_create_date=date.today() if form.is_wishlist.data else None,
+                project_create_date=date.today() if form.is_project.data else None
+            )
+            db.session.add(user_route)
 
         # Auto-archive logic: if this is the 4th route on this rope, archive the oldest
         routes_on_rope = Route.query.filter_by(
@@ -174,11 +207,60 @@ def route_detail(id):
         user_id=current_user.id
     ).order_by(Attempt.attempt_date.desc()).all()
 
+    # Get UserRoute entry to check if it's a project
+    user_route = UserRoute.query.filter_by(
+        user_id=current_user.id,
+        route_id=route.id
+    ).first()
+
+    is_project = user_route.is_project if user_route else False
+
     # Create attempt form pre-populated with route_id
     attempt_form = AttemptForm()
     attempt_form.route_id.data = route.id
 
-    return render_template('route_detail.html', route=route, attempts=attempts, attempt_form=attempt_form)
+    return render_template('route_detail.html', route=route, attempts=attempts, attempt_form=attempt_form, is_project=is_project)
+
+
+@bp.route('/routes/<int:id>/toggle-project', methods=['POST'])
+@login_required
+def toggle_project(id):
+    """Toggle project status for a route"""
+    route = Route.query.get_or_404(id)
+
+    # Get or create UserRoute entry
+    user_route = UserRoute.query.filter_by(
+        user_id=current_user.id,
+        route_id=route.id
+    ).first()
+
+    if user_route:
+        # Toggle project status
+        user_route.is_project = not user_route.is_project
+        if user_route.is_project:
+            user_route.project_create_date = date.today()
+            # Ensure wishlist is false (mutually exclusive)
+            user_route.is_wishlist = False
+            user_route.wishlist_create_date = None
+        else:
+            user_route.project_create_date = None
+    else:
+        # Create new UserRoute entry with project = true
+        user_route = UserRoute(
+            user_id=current_user.id,
+            route_id=route.id,
+            is_project=True,
+            is_wishlist=False,
+            project_create_date=date.today()
+        )
+        db.session.add(user_route)
+
+    db.session.commit()
+
+    status = 'added to' if user_route.is_project else 'removed from'
+    flash(f'Route {status} projects.', 'success')
+
+    return redirect(url_for('main.route_detail', id=route.id))
 
 
 @bp.route('/attempts', methods=['POST'])
@@ -195,6 +277,12 @@ def log_attempt():
         else:
             takes_int = int(takes_value)
 
+        # Check if this is the first attempt for this route by this user
+        first_attempt = Attempt.query.filter_by(
+            route_id=form.route_id.data,
+            user_id=current_user.id
+        ).first() is None
+
         # Create new attempt record
         attempt = Attempt(
             route_id=form.route_id.data,
@@ -205,6 +293,26 @@ def log_attempt():
             attempt_notes=form.attempt_notes.data if form.attempt_notes.data else None
         )
         db.session.add(attempt)
+
+        # Auto-remove logic per PRD Section 2.4
+        user_route = UserRoute.query.filter_by(
+            user_id=current_user.id,
+            route_id=form.route_id.data
+        ).first()
+
+        if user_route:
+            # On first attempt: set is_wishlist = false
+            if first_attempt and user_route.is_wishlist:
+                user_route.is_wishlist = False
+                user_route.wishlist_create_date = None
+                flash('Route removed from wishlist (first attempt logged).', 'info')
+
+            # On clean send (sent with 0 takes): set is_project = false
+            if attempt.sent and takes_int == 0 and user_route.is_project:
+                user_route.is_project = False
+                user_route.project_create_date = None
+                flash('Route removed from projects (clean send!).', 'info')
+
         db.session.commit()
 
         # Flash success message

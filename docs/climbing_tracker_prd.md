@@ -204,12 +204,18 @@ Four main tabs:
 4. **White/Default**: User has never attempted (wishlist or created but not attempted)
 
 **Sorting**:
-- Default sort: Most recently attempted (by last attempt date, descending)
-- Routes with no attempts appear at the end
+- Default sort: Two-tier sorting
+  1. Routes with attempts: Sorted by last attempt date (most recent first)
+  2. Routes without attempts: Sorted by set_date (most recent first)
+- This ensures newly added wishlisted routes appear at the top of the un-attempted section
 
 **Filters**:
-- "Projects" toggle button - shows only routes where current user has is_project = true
-- When filtered to projects, same display format and color coding applies
+- Three filter buttons: "All", "Projects", "Wishlists"
+- "All" shows all non-archived routes (default)
+- "Projects" shows only routes where current user has is_project = true
+- "Wishlists" shows only routes where current user has is_wishlist = true
+- When filtered, same display format, color coding, and sorting applies
+- Active filter button is highlighted
 
 **Actions**:
 - Tap any route to navigate to Route Detail view

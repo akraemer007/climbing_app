@@ -430,6 +430,17 @@ textarea:focus {
     margin-bottom: var(--spacing-sm);
 }
 
+.route-card-header-left {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+}
+
+.route-badges-inline {
+    display: flex;
+    gap: var(--spacing-xs);
+}
+
 .route-rope {
     font-size: var(--font-size-lg);
     font-weight: 700;
@@ -477,6 +488,18 @@ textarea:focus {
 
 .route-status-red {
     border-left: 4px solid var(--danger-color);
+}
+
+/* Project Routes */
+.route-project .route-rope,
+.route-project .route-rating {
+    font-weight: 800;
+}
+
+/* Header Actions */
+.header-actions {
+    display: flex;
+    gap: var(--spacing-sm);
 }
 
 /* Empty State */
@@ -536,6 +559,40 @@ textarea:focus {
 .badge-archived {
     background-color: var(--text-secondary);
     color: var(--white);
+}
+
+.badge-project {
+    background-color: var(--primary-color);
+    color: var(--white);
+}
+
+.badge-project-small {
+    background-color: var(--primary-color);
+    color: var(--white);
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.badge-wishlist-small {
+    background-color: var(--warning-color);
+    color: var(--white);
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.route-badges {
+    display: flex;
+    gap: var(--spacing-xs);
+}
+
+.route-actions {
+    margin-top: var(--spacing-md);
+    padding-top: var(--spacing-md);
+    border-top: 1px solid var(--border-color);
 }
 
 .route-detail-body {

@@ -73,6 +73,16 @@
                     {{ route_form.field_notes(class="form-control", rows=3, placeholder="Optional notes...") }}
                 </div>
 
+                <div class="form-group">
+                    <div class="toggle-group">
+                        <label class="toggle-label">{{ route_form.is_project.label.text }}</label>
+                        <label class="toggle-switch">
+                            {{ route_form.is_project(class="toggle-input") }}
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                </div>
+
                 <div class="form-actions">
                     <button type="button" id="btn-cancel-route" class="btn btn-secondary">Cancel</button>
                     <button type="button" id="btn-save-route" class="btn btn-primary">Save Route</button>
@@ -245,7 +255,8 @@
             rating: formData.get('rating'),
             set_date: formData.get('set_date'),
             style: formData.getAll('style'),
-            field_notes: formData.get('field_notes') || ''
+            field_notes: formData.get('field_notes') || '',
+            is_project: formData.get('is_project') ? 'y' : ''
         };
 
         // Add CSRF token

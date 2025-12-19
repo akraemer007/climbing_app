@@ -87,6 +87,8 @@ class RouteForm(FlaskForm):
     set_date = DateField('Set Date', validators=[DataRequired()], default=date.today, format='%Y-%m-%d')
     style = SelectMultipleField('Style', choices=STYLE_CHOICES, validators=[Optional()])
     field_notes = TextAreaField('Field Notes', validators=[Optional()])
+    is_wishlist = BooleanField('Add to Wishlist')
+    is_project = BooleanField('Mark as Project')
     submit = SubmitField('Save Route')
 
 

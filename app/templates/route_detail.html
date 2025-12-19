@@ -12,9 +12,14 @@
     <div class="route-detail-card">
         <div class="route-detail-header">
             <h2>{{ route.route_color }} - {{ route.rating }}</h2>
-            {% if route.archived %}
-                <span class="badge badge-archived">Archived</span>
-            {% endif %}
+            <div class="route-badges">
+                {% if route.archived %}
+                    <span class="badge badge-archived">Archived</span>
+                {% endif %}
+                {% if is_project %}
+                    <span class="badge badge-project">Project</span>
+                {% endif %}
+            </div>
         </div>
 
         <div class="route-detail-body">
@@ -36,6 +41,14 @@
                     <span class="detail-value">{{ route.field_notes }}</span>
                 </div>
             {% endif %}
+        </div>
+
+        <div class="route-actions">
+            <form method="POST" action="{{ url_for('main.toggle_project', id=route.id) }}" style="display: inline;">
+                <button type="submit" class="btn {{ 'btn-secondary' if is_project else 'btn-primary' }}">
+                    {{ 'Remove from Projects' if is_project else 'Add to Projects' }}
+                </button>
+            </form>
         </div>
     </div>
 
