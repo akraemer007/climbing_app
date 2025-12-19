@@ -145,6 +145,7 @@ CREATE TABLE users (
 CREATE TABLE routes (
     id SERIAL PRIMARY KEY,
     rope_number INTEGER NOT NULL CHECK (rope_number BETWEEN 1 AND 200),
+    route_color VARCHAR(20) NOT NULL,
     rating VARCHAR(20) NOT NULL,
     set_date DATE NOT NULL,
     style TEXT[], -- PostgreSQL array for multi-select

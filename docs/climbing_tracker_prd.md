@@ -36,6 +36,7 @@ users
 routes
 - id (PK, integer, auto-increment)
 - rope_number (integer, required, range: 1-200)
+- route_color (string, required, dropdown options below)
 - rating (string, required, see Rating Options below)
 - set_date (date, required, default: today)
 - style (array/JSON, multi-select from Style Options below)
@@ -44,6 +45,17 @@ routes
 - created_at (timestamp, default: now)
 - updated_at (timestamp, default: now)
 ```
+
+**Route Color Options** (dropdown):
+- Red (default)
+- Green
+- Yellow
+- White
+- Purple
+- Blue
+- Pink
+- Black
+- Other
 
 **Rating Options** (in exact order for dropdown):
 1. Not Set Yet (default)
@@ -179,9 +191,9 @@ Four main tabs:
 ### 3.3 Routes Tab (Route List)
 
 **Display Format** (one line per route):
-- Rope number
-- Rating
-- Set date
+- Top left: "Rope {number}" (e.g., "Rope 42")
+- Top right: "{color} - {rating}" (e.g., "Red - 5.10a")
+- Set date below
 - Last attempt date (from attempts table)
 - Bold entire row if route is a project for current user
 
@@ -206,9 +218,9 @@ Four main tabs:
 
 **Layout**:
 1. Route details section (top):
-   - Rope number
-   - Rating
+   - Route color and rating at top (format: "Red - 5.10a")
    - Set date
+   - Rope number
    - Style(s)
    - Field notes
    
@@ -236,8 +248,8 @@ Four main tabs:
 **Display**:
 - Shows last 20 attempts across all routes
 - For each attempt, display:
-  - Rope number
-  - Rating
+  - Rope number (without "#" prefix)
+  - Route color and rating (format: "Red - 5.10a")
   - Set date
   - Attempt date
   - Apply same color coding (green/yellow/red/white)

@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}Rope {{ route.rope_number }} - Climbing Tracker{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <a href="{{ url_for('main.routes') }}" class="back-link">← Back to Routes</a>
+    <h1>Rope {{ route.rope_number }}</h1>
+</div>
+
+<div class="container">
+    <div class="route-detail-card">
+        <div class="route-detail-header">
+            <h2>{{ route.route_color }} - {{ route.rating }}</h2>
+            {% if route.archived %}
+                <span class="badge badge-archived">Archived</span>
+            {% endif %}
+        </div>
+
+        <div class="route-detail-body">
+            <div class="detail-row">
+                <span class="detail-label">Set Date:</span>
+                <span class="detail-value">{{ route.set_date.strftime('%B %d, %Y') }}</span>
+            </div>
+
+            {% if route.style %}
+                <div class="detail-row">
+                    <span class="detail-label">Style:</span>
+                    <span class="detail-value">{{ route.style|join(', ') }}</span>
+                </div>
+            {% endif %}
+
+            {% if route.field_notes %}
+                <div class="detail-row">
+                    <span class="detail-label">Notes:</span>
+                    <span class="detail-value">{{ route.field_notes }}</span>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="attempts-section">
+        <h3>Attempt History</h3>
+
+        {% if attempts %}
+            <div class="attempts-list">
+                {% for attempt in attempts %}
+                    <div class="attempt-card {% if attempt.sent and attempt.takes == 0 %}attempt-success{% elif attempt.sent %}attempt-partial{% else %}attempt-fail{% endif %}">
+                        <div class="attempt-header">
+                            <span class="attempt-date">{{ attempt.attempt_date.strftime('%b %d, %Y') }}</span>
+                            <span class="attempt-status">
+                                {% if attempt.sent %}
+                                    ✓ Sent ({{ attempt.takes }} takes)
+                                {% else %}
+                                    ✗ Failed ({{ attempt.takes }} takes)
+                                {% endif %}
+                            </span>
+                        </div>
+                        {% if attempt.attempt_notes %}
+                            <div class="attempt-notes">{{ attempt.attempt_notes }}</div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state-small">
+                <p>No attempts logged yet</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

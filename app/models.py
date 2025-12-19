@@ -66,6 +66,7 @@ class Route(db.Model):
 
     id = db.Column(db.Integer, primary_key=True)
     rope_number = db.Column(db.Integer, nullable=False)
+    route_color = db.Column(db.String(20), nullable=False)
     rating = db.Column(db.String(20), nullable=False, default='Not Set Yet')
     set_date = db.Column(db.Date, nullable=False, default=date.today)
     # Use ARRAY for PostgreSQL, JSON for SQLite

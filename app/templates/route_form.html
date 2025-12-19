@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} - Climbing Tracker{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>{{ title }}</h1>
+</div>
+
+<div class="container">
+    <div class="form-card">
+        <form method="POST" novalidate>
+            {{ form.hidden_tag() }}
+
+            <div class="form-group">
+                {{ form.rope_number.label }}
+                {{ form.rope_number(class="form-control", placeholder="1-200") }}
+                {% if form.rope_number.errors %}
+                    <div class="form-errors">
+                        {% for error in form.rope_number.errors %}
+                            <span class="error-text">{{ error }}</span>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                {{ form.route_color.label }}
+                {{ form.route_color(class="form-control") }}
+                {% if form.route_color.errors %}
+                    <div class="form-errors">
+                        {% for error in form.route_color.errors %}
+                            <span class="error-text">{{ error }}</span>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                {{ form.rating.label }}
+                {{ form.rating(class="form-control") }}
+                {% if form.rating.errors %}
+                    <div class="form-errors">
+                        {% for error in form.rating.errors %}
+                            <span class="error-text">{{ error }}</span>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                {{ form.set_date.label }}
+                {{ form.set_date(class="form-control") }}
+                {% if form.set_date.errors %}
+                    <div class="form-errors">
+                        {% for error in form.set_date.errors %}
+                            <span class="error-text">{{ error }}</span>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                {{ form.style.label }}
+                {{ form.style(class="form-control", size=5, multiple=true) }}
+                <small class="form-text">Hold Ctrl/Cmd to select multiple styles</small>
+                {% if form.style.errors %}
+                    <div class="form-errors">
+                        {% for error in form.style.errors %}
+                            <span class="error-text">{{ error }}</span>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                {{ form.field_notes.label }}
+                {{ form.field_notes(class="form-control", rows=4, placeholder="Optional notes about this route...") }}
+                {% if form.field_notes.errors %}
+                    <div class="form-errors">
+                        {% for error in form.field_notes.errors %}
+                            <span class="error-text">{{ error }}</span>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="form-actions">
+                {{ form.submit(class="btn btn-primary") }}
+                <a href="{{ url_for('main.routes') }}" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
