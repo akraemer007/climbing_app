@@ -21,6 +21,14 @@
         </div>
     </div>
 
+    <!-- Loading indicator -->
+    <div id="loading-indicator" style="display: none;">
+        <div class="loading-message">
+            <span class="loading-spinner"></span>
+            <span>Searching routes...</span>
+        </div>
+    </div>
+
     <!-- Step 2: Route Selection -->
     <div id="route-selection" style="display: none;">
         <div class="section-header">
@@ -143,6 +151,7 @@
 
     // DOM elements
     const ropeInput = document.getElementById('rope-number-input');
+    const loadingIndicator = document.getElementById('loading-indicator');
     const routeSelection = document.getElementById('route-selection');
     const routesList = document.getElementById('routes-list');
     const btnCreateRoute = document.getElementById('btn-create-route');
@@ -151,6 +160,7 @@
     const btnSaveRoute = document.getElementById('btn-save-route');
     const attemptFormSection = document.getElementById('attempt-form-section');
     const selectedRouteDisplay = document.getElementById('selected-route-display');
+    const attemptForm = document.getElementById('attempt-form');
 
     // Auto-search when rope number is entered
     ropeInput.addEventListener('input', function() {
@@ -169,6 +179,12 @@
 
     // Search routes via AJAX
     function searchRoutes(ropeNumber) {
+        // Show loading indicator
+        loadingIndicator.style.display = 'block';
+        routeSelection.style.display = 'none';
+        routeCreationForm.style.display = 'none';
+        attemptFormSection.style.display = 'none';
+
         fetch('{{ url_for("main.log_search") }}', {
             method: 'POST',
             headers: {
@@ -178,13 +194,14 @@
         })
         .then(response => response.json())
         .then(data => {
+            loadingIndicator.style.display = 'none';
             displayRoutes(data.routes);
             routeSelection.style.display = 'block';
-            routeCreationForm.style.display = 'none';
-            attemptFormSection.style.display = 'none';
         })
         .catch(error => {
             console.error('Error searching routes:', error);
+            loadingIndicator.style.display = 'none';
+            alert('Error searching routes. Please try again.');
         });
     }
 
@@ -248,6 +265,10 @@
             return;
         }
 
+        // Disable button during submission
+        btnSaveRoute.disabled = true;
+        btnSaveRoute.textContent = 'Saving...';
+
         // Convert FormData to JSON
         const data = {
             rope_number: parseInt(currentRopeNumber),
@@ -291,15 +312,28 @@
                     const newRoute = searchData.routes[0];
                     selectRoute(newRoute.id, newRoute);
                     document.getElementById('new-route-form').reset();
+                    btnSaveRoute.disabled = false;
+                    btnSaveRoute.textContent = 'Save Route';
                 });
             } else {
                 alert('Error creating route. Please try again.');
+                btnSaveRoute.disabled = false;
+                btnSaveRoute.textContent = 'Save Route';
             }
         })
         .catch(error => {
             console.error('Error creating route:', error);
             alert('Error creating route. Please try again.');
+            btnSaveRoute.disabled = false;
+            btnSaveRoute.textContent = 'Save Route';
         });
+    });
+
+    // Disable submit button during attempt form submission
+    attemptForm.addEventListener('submit', function() {
+        const submitBtn = this.querySelector('button[type="submit"]');
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Logging...';
     });
 </script>
 
@@ -354,6 +388,32 @@
         color: var(--text-secondary);
         text-align: center;
         padding: 1rem;
+    }
+
+    /* Loading indicator */
+    .loading-message {
+        text-align: center;
+        padding: 2rem 1rem;
+        color: var(--text-secondary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+    }
+
+    .loading-spinner {
+        display: inline-block;
+        width: 20px;
+        height: 20px;
+        border: 3px solid var(--border-color);
+        border-top: 3px solid var(--primary-color);
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
     }
 </style>
 {% endblock %}

@@ -223,5 +223,29 @@
         viewSection.style.display = 'block';
         editSection.style.display = 'none';
     });
+
+    // Disable submit button during attempt form submission
+    const attemptModalForm = modal.querySelector('form');
+    attemptModalForm.addEventListener('submit', function() {
+        const submitBtn = this.querySelector('button[type="submit"], input[type="submit"]');
+        if (submitBtn) {
+            submitBtn.disabled = true;
+            if (submitBtn.tagName === 'BUTTON') {
+                submitBtn.textContent = 'Logging...';
+            } else {
+                submitBtn.value = 'Logging...';
+            }
+        }
+    });
+
+    // Disable submit button during edit form submission
+    const editForm = document.getElementById('edit-route-form');
+    editForm.addEventListener('submit', function() {
+        const submitBtn = this.querySelector('button[type="submit"]');
+        if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Saving...';
+        }
+    });
 </script>
 {% endblock %}

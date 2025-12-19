@@ -112,4 +112,20 @@
         </form>
     </div>
 </div>
+
+<script>
+    // Disable submit button during form submission
+    const routeForm = document.querySelector('form');
+    routeForm.addEventListener('submit', function() {
+        const submitBtn = this.querySelector('button[type="submit"], input[type="submit"]');
+        if (submitBtn) {
+            submitBtn.disabled = true;
+            if (submitBtn.tagName === 'BUTTON') {
+                submitBtn.textContent = 'Saving...';
+            } else {
+                submitBtn.value = 'Saving...';
+            }
+        }
+    });
+</script>
 {% endblock %}

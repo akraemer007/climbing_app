@@ -3,7 +3,7 @@ from flask_login import login_required, current_user
 from app import db
 from app.models import Route, Attempt, UserRoute
 from app.forms import RouteForm, RouteEditForm, AttemptForm
-from datetime import date
+from datetime import date, timedelta
 
 bp = Blueprint('main', __name__)
 
@@ -92,12 +92,16 @@ def log_search():
 @bp.route('/routes')
 @login_required
 def routes():
-    """Routes list page - display all non-archived routes"""
+    """Routes list page - display all non-archived routes within last 90 days"""
     # Check filter type: 'all', 'projects', or 'wishlists'
     filter_type = request.args.get('filter', 'all')
 
-    # Get all non-archived routes
-    all_routes = Route.query.filter_by(archived=False).all()
+    # Get all non-archived routes created in the last 90 days
+    ninety_days_ago = date.today() - timedelta(days=90)
+    all_routes = Route.query.filter(
+        Route.archived == False,
+        Route.set_date >= ninety_days_ago
+    ).all()
 
     # Calculate status color, last attempt date, and project/wishlist status for each route
     routes_with_status = []

@@ -218,6 +218,11 @@ body {
     min-width: 44px;
 }
 
+.btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
 .btn-primary {
     background-color: var(--primary-color);
     color: var(--white);
@@ -228,9 +233,24 @@ body {
     background-color: #1d4ed8;
 }
 
+.btn-primary:disabled:hover,
+.btn-primary:disabled:active {
+    background-color: var(--primary-color);
+}
+
 .btn-secondary {
     background-color: var(--secondary-color);
     color: var(--white);
+}
+
+.btn-secondary:hover,
+.btn-secondary:active {
+    background-color: #475569;
+}
+
+.btn-secondary:disabled:hover,
+.btn-secondary:disabled:active {
+    background-color: var(--secondary-color);
 }
 
 .btn-success {

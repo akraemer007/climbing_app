@@ -26,9 +26,20 @@
 
 <div class="container">
     {% if routes %}
+        <!-- Search box -->
+        <div class="search-box">
+            <input type="number"
+                   id="rope-search"
+                   class="form-control"
+                   placeholder="Search by rope number..."
+                   min="1"
+                   max="200">
+            <button type="button" id="clear-search" class="btn-clear-search" style="display: none;">&times;</button>
+        </div>
+
         <div class="route-list">
             {% for item in routes %}
-                <a href="{{ url_for('main.route_detail', id=item.route.id) }}" class="route-card route-status-{{ item.status }} {% if item.is_project %}route-project{% endif %}">
+                <a href="{{ url_for('main.route_detail', id=item.route.id) }}" class="route-card route-status-{{ item.status }} {% if item.is_project %}route-project{% endif %}" data-rope-number="{{ item.route.rope_number }}">
                     <div class="route-card-header">
                         <div class="route-card-header-left">
                             <span class="route-rope">Rope {{ item.route.rope_number }}</span>
@@ -68,6 +79,11 @@
                 </a>
             {% endfor %}
         </div>
+
+        <!-- No results message -->
+        <div id="no-results" class="empty-state-small" style="display: none;">
+            <p>No routes found for that rope number.</p>
+        </div>
     {% else %}
         <div class="empty-state">
             <p class="empty-text">No routes yet!</p>
@@ -76,4 +92,91 @@
         </div>
     {% endif %}
 </div>
+
+<script>
+    const searchInput = document.getElementById('rope-search');
+    const clearBtn = document.getElementById('clear-search');
+    const routeCards = document.querySelectorAll('.route-card');
+    const noResults = document.getElementById('no-results');
+
+    if (searchInput) {
+        searchInput.addEventListener('input', function() {
+            const searchValue = this.value.trim();
+
+            // Show/hide clear button
+            if (searchValue) {
+                clearBtn.style.display = 'block';
+            } else {
+                clearBtn.style.display = 'none';
+            }
+
+            // Filter routes
+            let visibleCount = 0;
+            routeCards.forEach(card => {
+                const ropeNumber = card.dataset.ropeNumber;
+
+                if (!searchValue || ropeNumber === searchValue) {
+                    card.style.display = 'block';
+                    visibleCount++;
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+
+            // Show/hide no results message
+            if (visibleCount === 0 && searchValue) {
+                noResults.style.display = 'block';
+            } else {
+                noResults.style.display = 'none';
+            }
+        });
+
+        // Clear search
+        clearBtn.addEventListener('click', function() {
+            searchInput.value = '';
+            searchInput.dispatchEvent(new Event('input'));
+            searchInput.focus();
+        });
+    }
+</script>
+
+<style>
+    .search-box {
+        position: relative;
+        margin-bottom: var(--spacing-lg);
+    }
+
+    .search-box .form-control {
+        padding-right: 40px;
+    }
+
+    .btn-clear-search {
+        position: absolute;
+        right: 8px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: none;
+        border: none;
+        color: var(--text-secondary);
+        font-size: 1.5rem;
+        cursor: pointer;
+        padding: 0;
+        width: 32px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        transition: all 0.2s ease;
+    }
+
+    .btn-clear-search:hover {
+        background-color: var(--light-bg);
+        color: var(--text-primary);
+    }
+
+    .btn-clear-search:active {
+        transform: translateY(-50%) scale(0.95);
+    }
+</style>
 {% endblock %}
