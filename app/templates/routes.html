@@ -11,21 +11,31 @@
 <div class="container">
     {% if routes %}
         <div class="route-list">
-            {% for route in routes %}
-                <a href="{{ url_for('main.route_detail', id=route.id) }}" class="route-card route-status-white">
+            {% for item in routes %}
+                <a href="{{ url_for('main.route_detail', id=item.route.id) }}" class="route-card route-status-{{ item.status }}">
                     <div class="route-card-header">
-                        <span class="route-rope">Rope {{ route.rope_number }}</span>
-                        <span class="route-rating">{{ route.route_color }} - {{ route.rating }}</span>
+                        <span class="route-rope">Rope {{ item.route.rope_number }}</span>
+                        <span class="route-rating">{{ item.route.route_color }} - {{ item.route.rating }}</span>
                     </div>
                     <div class="route-card-body">
                         <div class="route-info">
                             <span class="route-label">Set:</span>
-                            <span class="route-value">{{ route.set_date.strftime('%b %d, %Y') }}</span>
+                            <span class="route-value">{{ item.route.set_date.strftime('%b %d, %Y') }}</span>
                         </div>
-                        {% if route.style %}
+                        <div class="route-info">
+                            <span class="route-label">Last Attempt:</span>
+                            <span class="route-value">
+                                {% if item.last_attempted %}
+                                    {{ item.last_attempted.strftime('%b %d, %Y') }}
+                                {% else %}
+                                    Never
+                                {% endif %}
+                            </span>
+                        </div>
+                        {% if item.route.style %}
                             <div class="route-info">
                                 <span class="route-label">Style:</span>
-                                <span class="route-value">{{ route.style|join(', ') }}</span>
+                                <span class="route-value">{{ item.route.style|join(', ') }}</span>
                             </div>
                         {% endif %}
                     </div>

@@ -204,7 +204,8 @@ Four main tabs:
 4. **White/Default**: User has never attempted (wishlist or created but not attempted)
 
 **Sorting**:
-- Default sort: Most recently attempted (by last attempt date)
+- Default sort: Most recently attempted (by last attempt date, descending)
+- Routes with no attempts appear at the end
 
 **Filters**:
 - "Projects" toggle button - shows only routes where current user has is_project = true

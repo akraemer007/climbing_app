@@ -69,4 +69,80 @@
         {% endif %}
     </div>
 </div>
+
+<!-- Floating Action Button -->
+<button type="button" class="fab" id="fab-log" aria-label="Log Attempt">
+    <span class="fab-icon">+</span>
+</button>
+
+<!-- Attempt Modal -->
+<div class="modal-overlay" id="attempt-modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Log Attempt</h3>
+            <button type="button" class="modal-close" id="modal-close" aria-label="Close">&times;</button>
+        </div>
+        <form method="POST" action="{{ url_for('main.log_attempt') }}">
+            {{ attempt_form.hidden_tag() }}
+            <input type="hidden" name="route_id" value="{{ route.id }}">
+
+            <div class="form-group">
+                <div class="toggle-group">
+                    <label class="toggle-label" for="sent">Sent?</label>
+                    <label class="toggle-switch">
+                        {{ attempt_form.sent(class="toggle-input") }}
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="takes">Takes (falls + rests)</label>
+                {{ attempt_form.takes(class="form-control") }}
+            </div>
+
+            <div class="form-group">
+                <label for="attempt_date">Date</label>
+                {{ attempt_form.attempt_date(class="form-control") }}
+            </div>
+
+            <div class="form-group">
+                <label for="attempt_notes">Notes (optional)</label>
+                {{ attempt_form.attempt_notes(class="form-control", rows="3", placeholder="How did it feel?") }}
+            </div>
+
+            <div class="form-actions">
+                <button type="button" class="btn btn-secondary" id="modal-cancel">Cancel</button>
+                {{ attempt_form.submit(class="btn btn-primary") }}
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    // Modal functionality
+    const fab = document.getElementById('fab-log');
+    const modal = document.getElementById('attempt-modal');
+    const closeBtn = document.getElementById('modal-close');
+    const cancelBtn = document.getElementById('modal-cancel');
+
+    fab.addEventListener('click', function() {
+        modal.classList.add('active');
+    });
+
+    closeBtn.addEventListener('click', function() {
+        modal.classList.remove('active');
+    });
+
+    cancelBtn.addEventListener('click', function() {
+        modal.classList.remove('active');
+    });
+
+    // Close modal when clicking outside
+    modal.addEventListener('click', function(e) {
+        if (e.target === modal) {
+            modal.classList.remove('active');
+        }
+    });
+</script>
 {% endblock %}

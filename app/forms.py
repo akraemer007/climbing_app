@@ -88,3 +88,17 @@ class RouteForm(FlaskForm):
     style = SelectMultipleField('Style', choices=STYLE_CHOICES, validators=[Optional()])
     field_notes = TextAreaField('Field Notes', validators=[Optional()])
     submit = SubmitField('Save Route')
+
+
+class AttemptForm(FlaskForm):
+    """Form for logging climb attempts"""
+
+    # Takes choices from PRD: 0-10+
+    TAKES_CHOICES = [(str(i), str(i)) for i in range(11)] + [('10+', '10+')]
+
+    sent = BooleanField('Sent')
+    takes = SelectField('Takes', choices=TAKES_CHOICES, default='0', validators=[DataRequired()])
+    attempt_date = DateField('Date', validators=[DataRequired()], default=date.today, format='%Y-%m-%d')
+    attempt_notes = TextAreaField('Notes', validators=[Optional()])
+    route_id = IntegerField('Route ID', validators=[DataRequired()])
+    submit = SubmitField('Log Attempt')

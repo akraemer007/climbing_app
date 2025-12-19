@@ -2,10 +2,36 @@ from flask import Blueprint, render_template, redirect, url_for, flash, request
 from flask_login import login_required, current_user
 from app import db
 from app.models import Route, Attempt
-from app.forms import RouteForm
+from app.forms import RouteForm, AttemptForm
 from datetime import date
 
 bp = Blueprint('main', __name__)
+
+
+def get_route_status(route, user_id):
+    """
+    Calculate route status color based on user's attempts.
+    Per PRD Section 4.5 Route Status Calculation:
+    1. GREEN: User has sent with 0 takes at least once (highest priority)
+    2. YELLOW: User has sent with 1+ takes but never clean
+    3. RED: User has attempted but never sent
+    4. WHITE: User has never attempted
+    """
+    attempts = Attempt.query.filter_by(route_id=route.id, user_id=user_id).all()
+
+    if not attempts:
+        return 'white'
+
+    # Check for clean send (sent with 0 takes)
+    if any(a.sent and a.takes == 0 for a in attempts):
+        return 'green'
+
+    # Check for any send (with takes)
+    if any(a.sent for a in attempts):
+        return 'yellow'
+
+    # Has attempts but never sent
+    return 'red'
 
 
 @bp.route('/')
@@ -30,11 +56,33 @@ def routes():
     # Get all non-archived routes
     all_routes = Route.query.filter_by(archived=False).all()
 
-    # Sort by most recently attempted (routes with no attempts will be at the end)
-    # For now, just show all routes sorted by set_date (most recent first)
-    all_routes = Route.query.filter_by(archived=False).order_by(Route.set_date.desc()).all()
+    # Calculate status color and last attempt date for each route
+    routes_with_status = []
+    for route in all_routes:
+        # Get the most recent attempt for this route by current user
+        last_attempt = Attempt.query.filter_by(
+            route_id=route.id,
+            user_id=current_user.id
+        ).order_by(Attempt.attempt_date.desc()).first()
 
-    return render_template('routes.html', routes=all_routes)
+        route_data = {
+            'route': route,
+            'status': get_route_status(route, current_user.id),
+            'last_attempted': last_attempt.attempt_date if last_attempt else None
+        }
+        routes_with_status.append(route_data)
+
+    # Sort by last attempted date (most recent first), routes with no attempts at the end
+    routes_with_status.sort(
+        key=lambda x: (x['last_attempted'] is None, x['last_attempted']),
+        reverse=True
+    )
+    # Reverse the None sorting: we want None at the end, not beginning
+    routes_with_status.sort(
+        key=lambda x: (x['last_attempted'] is None, -(x['last_attempted'].toordinal() if x['last_attempted'] else 0))
+    )
+
+    return render_template('routes.html', routes=routes_with_status)
 
 
 @bp.route('/routes/new', methods=['GET', 'POST'])
@@ -86,7 +134,49 @@ def route_detail(id):
         user_id=current_user.id
     ).order_by(Attempt.attempt_date.desc()).all()
 
-    return render_template('route_detail.html', route=route, attempts=attempts)
+    # Create attempt form pre-populated with route_id
+    attempt_form = AttemptForm()
+    attempt_form.route_id.data = route.id
+
+    return render_template('route_detail.html', route=route, attempts=attempts, attempt_form=attempt_form)
+
+
+@bp.route('/attempts', methods=['POST'])
+@login_required
+def log_attempt():
+    """Log a new attempt for a route"""
+    form = AttemptForm()
+
+    if form.validate_on_submit():
+        # Parse takes value (convert "10+" to 10)
+        takes_value = form.takes.data
+        if takes_value == '10+':
+            takes_int = 10
+        else:
+            takes_int = int(takes_value)
+
+        # Create new attempt record
+        attempt = Attempt(
+            route_id=form.route_id.data,
+            user_id=current_user.id,
+            sent=form.sent.data,
+            takes=takes_int,
+            attempt_date=form.attempt_date.data,
+            attempt_notes=form.attempt_notes.data if form.attempt_notes.data else None
+        )
+        db.session.add(attempt)
+        db.session.commit()
+
+        # Flash success message
+        status = 'Sent' if attempt.sent else 'Attempted'
+        flash(f'{status} logged successfully!', 'success')
+
+        return redirect(url_for('main.route_detail', id=form.route_id.data))
+
+    # If form validation fails, redirect back with error
+    flash('Error logging attempt. Please try again.', 'error')
+    route_id = request.form.get('route_id', 1)
+    return redirect(url_for('main.route_detail', id=route_id))
 
 
 @bp.route('/recent')
