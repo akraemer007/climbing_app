@@ -38,15 +38,55 @@ def get_route_status(route, user_id):
 @bp.route('/index')
 @login_required
 def index():
-    """Homepage / Quick Log"""
-    return render_template('index.html')
+    """Homepage - redirect to routes list"""
+    return redirect(url_for('main.routes'))
 
 
 @bp.route('/log')
 @login_required
 def log():
     """Quick log page"""
-    return render_template('log.html')
+    # Create forms for the quick log page
+    route_form = RouteForm()
+    attempt_form = AttemptForm()
+    return render_template('log.html', route_form=route_form, attempt_form=attempt_form)
+
+
+@bp.route('/log/search', methods=['POST'])
+@login_required
+def log_search():
+    """AJAX endpoint to search routes by rope number"""
+    rope_number = request.json.get('rope_number')
+
+    if not rope_number:
+        return {'routes': []}, 200
+
+    try:
+        rope_num = int(rope_number)
+        if rope_num < 1 or rope_num > 200:
+            return {'routes': []}, 200
+    except ValueError:
+        return {'routes': []}, 200
+
+    # Get up to 3 most recent non-archived routes for this rope number
+    routes = Route.query.filter_by(
+        rope_number=rope_num,
+        archived=False
+    ).order_by(Route.set_date.desc()).limit(3).all()
+
+    # Convert routes to JSON
+    routes_data = []
+    for route in routes:
+        routes_data.append({
+            'id': route.id,
+            'rope_number': route.rope_number,
+            'route_color': route.route_color,
+            'rating': route.rating,
+            'set_date': route.set_date.strftime('%b %d, %Y'),
+            'style': route.style if route.style else []
+        })
+
+    return {'routes': routes_data}, 200
 
 
 @bp.route('/routes')

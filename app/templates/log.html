@@ -8,7 +8,341 @@
 </div>
 
 <div class="container">
-    <p class="placeholder-text">Quick log functionality will be implemented in Phase 6.</p>
-    <p class="info-text">This will allow you to quickly log climbs by entering a rope number and selecting or creating a route.</p>
+    <!-- Step 1: Rope Number Input -->
+    <div class="form-card">
+        <div class="form-group">
+            <label for="rope-number-input">Rope Number</label>
+            <input type="number"
+                   id="rope-number-input"
+                   class="form-control"
+                   placeholder="Enter rope number (1-200)"
+                   min="1"
+                   max="200">
+        </div>
+    </div>
+
+    <!-- Step 2: Route Selection -->
+    <div id="route-selection" style="display: none;">
+        <div class="section-header">
+            <h3>Select a Route</h3>
+        </div>
+
+        <!-- Existing routes list -->
+        <div id="routes-list" class="routes-list-quick"></div>
+
+        <!-- Create New Route Button -->
+        <button type="button" id="btn-create-route" class="btn btn-secondary btn-block">
+            + Create New Route
+        </button>
+    </div>
+
+    <!-- Step 3: Inline Route Creation Form -->
+    <div id="route-creation-form" style="display: none;">
+        <div class="section-header">
+            <h3>Create New Route</h3>
+        </div>
+
+        <div class="form-card">
+            <form id="new-route-form">
+                {{ route_form.hidden_tag() }}
+                <input type="hidden" id="route-rope-number" name="rope_number">
+
+                <div class="form-group">
+                    {{ route_form.route_color.label }}
+                    {{ route_form.route_color(class="form-control") }}
+                </div>
+
+                <div class="form-group">
+                    {{ route_form.rating.label }}
+                    {{ route_form.rating(class="form-control") }}
+                </div>
+
+                <div class="form-group">
+                    {{ route_form.set_date.label }}
+                    {{ route_form.set_date(class="form-control") }}
+                </div>
+
+                <div class="form-group">
+                    {{ route_form.style.label }}
+                    {{ route_form.style(class="form-control", size=5, multiple=true) }}
+                    <small class="form-text">Hold Ctrl/Cmd to select multiple styles</small>
+                </div>
+
+                <div class="form-group">
+                    {{ route_form.field_notes.label }}
+                    {{ route_form.field_notes(class="form-control", rows=3, placeholder="Optional notes...") }}
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" id="btn-cancel-route" class="btn btn-secondary">Cancel</button>
+                    <button type="button" id="btn-save-route" class="btn btn-primary">Save Route</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Step 4: Attempt Logging Form -->
+    <div id="attempt-form-section" style="display: none;">
+        <div class="section-header">
+            <h3>Log Attempt</h3>
+            <p class="selected-route-info" id="selected-route-display"></p>
+        </div>
+
+        <div class="form-card">
+            <form id="attempt-form" method="POST" action="{{ url_for('main.log_attempt') }}">
+                {{ attempt_form.hidden_tag() }}
+                <input type="hidden" id="attempt-route-id" name="route_id">
+
+                <div class="form-group">
+                    <div class="toggle-group">
+                        <label class="toggle-label" for="sent">Sent?</label>
+                        <label class="toggle-switch">
+                            {{ attempt_form.sent(class="toggle-input") }}
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="takes">Takes (falls + rests)</label>
+                    {{ attempt_form.takes(class="form-control") }}
+                </div>
+
+                <div class="form-group">
+                    <label for="attempt_date">Date</label>
+                    {{ attempt_form.attempt_date(class="form-control") }}
+                </div>
+
+                <div class="form-group">
+                    <label for="attempt_notes">Notes (optional)</label>
+                    {{ attempt_form.attempt_notes(class="form-control", rows="3", placeholder="How did it feel?") }}
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary btn-block">Log Attempt</button>
+                </div>
+            </form>
+        </div>
+    </div>
 </div>
+
+<script>
+    // State management
+    let currentRopeNumber = null;
+    let selectedRouteId = null;
+
+    // DOM elements
+    const ropeInput = document.getElementById('rope-number-input');
+    const routeSelection = document.getElementById('route-selection');
+    const routesList = document.getElementById('routes-list');
+    const btnCreateRoute = document.getElementById('btn-create-route');
+    const routeCreationForm = document.getElementById('route-creation-form');
+    const btnCancelRoute = document.getElementById('btn-cancel-route');
+    const btnSaveRoute = document.getElementById('btn-save-route');
+    const attemptFormSection = document.getElementById('attempt-form-section');
+    const selectedRouteDisplay = document.getElementById('selected-route-display');
+
+    // Auto-search when rope number is entered
+    ropeInput.addEventListener('input', function() {
+        const ropeNumber = this.value.trim();
+
+        if (!ropeNumber || ropeNumber < 1 || ropeNumber > 200) {
+            routeSelection.style.display = 'none';
+            routeCreationForm.style.display = 'none';
+            attemptFormSection.style.display = 'none';
+            return;
+        }
+
+        currentRopeNumber = ropeNumber;
+        searchRoutes(ropeNumber);
+    });
+
+    // Search routes via AJAX
+    function searchRoutes(ropeNumber) {
+        fetch('{{ url_for("main.log_search") }}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ rope_number: ropeNumber })
+        })
+        .then(response => response.json())
+        .then(data => {
+            displayRoutes(data.routes);
+            routeSelection.style.display = 'block';
+            routeCreationForm.style.display = 'none';
+            attemptFormSection.style.display = 'none';
+        })
+        .catch(error => {
+            console.error('Error searching routes:', error);
+        });
+    }
+
+    // Display route results
+    function displayRoutes(routes) {
+        if (routes.length === 0) {
+            routesList.innerHTML = '<p class="info-text">No routes found for this rope number.</p>';
+        } else {
+            routesList.innerHTML = routes.map(route => `
+                <div class="route-card-quick" data-route-id="${route.id}">
+                    <div class="route-card-header">
+                        <span class="route-rope">Rope ${route.rope_number}</span>
+                        <span class="route-rating">${route.route_color} - ${route.rating}</span>
+                    </div>
+                    <div class="route-card-body">
+                        <span class="route-label">Set: ${route.set_date}</span>
+                    </div>
+                </div>
+            `).join('');
+
+            // Add click handlers to route cards
+            document.querySelectorAll('.route-card-quick').forEach(card => {
+                card.addEventListener('click', function() {
+                    const routeId = this.dataset.routeId;
+                    selectRoute(routeId, routes.find(r => r.id == routeId));
+                });
+            });
+        }
+    }
+
+    // Select existing route
+    function selectRoute(routeId, routeData) {
+        selectedRouteId = routeId;
+        document.getElementById('attempt-route-id').value = routeId;
+        selectedRouteDisplay.textContent = `Rope ${routeData.rope_number} - ${routeData.route_color} - ${routeData.rating}`;
+
+        routeCreationForm.style.display = 'none';
+        attemptFormSection.style.display = 'block';
+    }
+
+    // Show route creation form
+    btnCreateRoute.addEventListener('click', function() {
+        document.getElementById('route-rope-number').value = currentRopeNumber;
+        routeCreationForm.style.display = 'block';
+        attemptFormSection.style.display = 'none';
+    });
+
+    // Cancel route creation
+    btnCancelRoute.addEventListener('click', function() {
+        routeCreationForm.style.display = 'none';
+        document.getElementById('new-route-form').reset();
+    });
+
+    // Save new route
+    btnSaveRoute.addEventListener('click', function() {
+        const formData = new FormData(document.getElementById('new-route-form'));
+
+        // Validate required fields
+        if (!formData.get('route_color') || !formData.get('rating') || !formData.get('set_date')) {
+            alert('Please fill in all required fields');
+            return;
+        }
+
+        // Convert FormData to JSON
+        const data = {
+            rope_number: parseInt(currentRopeNumber),
+            route_color: formData.get('route_color'),
+            rating: formData.get('rating'),
+            set_date: formData.get('set_date'),
+            style: formData.getAll('style'),
+            field_notes: formData.get('field_notes') || ''
+        };
+
+        // Add CSRF token
+        data.csrf_token = formData.get('csrf_token');
+
+        // Create route via existing endpoint
+        fetch('{{ url_for("main.route_new") }}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: new URLSearchParams(data)
+        })
+        .then(response => {
+            if (response.redirected) {
+                // Route was created, extract ID from redirect URL
+                const url = new URL(response.url);
+                const pathParts = url.pathname.split('/');
+                const routeId = pathParts[pathParts.length - 1];
+
+                // Fetch route details
+                return fetch('{{ url_for("main.log_search") }}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ rope_number: currentRopeNumber })
+                })
+                .then(res => res.json())
+                .then(searchData => {
+                    // Find the newly created route (should be first in the list)
+                    const newRoute = searchData.routes[0];
+                    selectRoute(newRoute.id, newRoute);
+                    document.getElementById('new-route-form').reset();
+                });
+            } else {
+                alert('Error creating route. Please try again.');
+            }
+        })
+        .catch(error => {
+            console.error('Error creating route:', error);
+            alert('Error creating route. Please try again.');
+        });
+    });
+</script>
+
+<style>
+    .section-header {
+        margin-top: 2rem;
+        margin-bottom: 1rem;
+    }
+
+    .section-header h3 {
+        font-size: 1.25rem;
+        color: var(--text-primary);
+        margin-bottom: 0.25rem;
+    }
+
+    .selected-route-info {
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+        margin: 0;
+    }
+
+    .routes-list-quick {
+        margin-bottom: 1rem;
+    }
+
+    .route-card-quick {
+        background: white;
+        border: 2px solid var(--border-color);
+        border-radius: 8px;
+        padding: 1rem;
+        margin-bottom: 0.75rem;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .route-card-quick:hover {
+        border-color: var(--primary-color);
+        transform: translateY(-2px);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .route-card-quick:active {
+        transform: translateY(0);
+    }
+
+    .btn-block {
+        width: 100%;
+        margin-top: 1rem;
+    }
+
+    .info-text {
+        color: var(--text-secondary);
+        text-align: center;
+        padding: 1rem;
+    }
+</style>
 {% endblock %}
