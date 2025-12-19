@@ -44,12 +44,62 @@
         </div>
 
         <div class="route-actions">
-            <form method="POST" action="{{ url_for('main.toggle_project', id=route.id) }}" style="display: inline;">
-                <button type="submit" class="btn {{ 'btn-secondary' if is_project else 'btn-primary' }}">
-                    {{ 'Remove from Projects' if is_project else 'Add to Projects' }}
-                </button>
-            </form>
+            <button type="button" id="btn-edit-route" class="btn btn-secondary">Edit Route</button>
         </div>
+    </div>
+
+    <!-- Edit Form (hidden by default) -->
+    <div id="edit-form-section" class="route-detail-card" style="display: none;">
+        <h3>Edit Route</h3>
+        <form id="edit-route-form" method="POST" action="{{ url_for('main.route_edit', id=route.id) }}">
+            {{ edit_form.hidden_tag() }}
+
+            <div class="form-group">
+                {{ edit_form.rope_number.label }}
+                {{ edit_form.rope_number(class="form-control") }}
+            </div>
+
+            <div class="form-group">
+                {{ edit_form.route_color.label }}
+                {{ edit_form.route_color(class="form-control") }}
+            </div>
+
+            <div class="form-group">
+                {{ edit_form.rating.label }}
+                {{ edit_form.rating(class="form-control") }}
+            </div>
+
+            <div class="form-group">
+                {{ edit_form.set_date.label }}
+                {{ edit_form.set_date(class="form-control") }}
+            </div>
+
+            <div class="form-group">
+                {{ edit_form.style.label }}
+                {{ edit_form.style(class="form-control", size=5, multiple=true) }}
+                <small class="form-text">Hold Ctrl/Cmd to select multiple styles</small>
+            </div>
+
+            <div class="form-group">
+                {{ edit_form.field_notes.label }}
+                {{ edit_form.field_notes(class="form-control", rows=4) }}
+            </div>
+
+            <div class="form-group">
+                <div class="toggle-group">
+                    <label class="toggle-label">{{ edit_form.is_project.label.text }}</label>
+                    <label class="toggle-switch">
+                        {{ edit_form.is_project(class="toggle-input") }}
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="button" id="btn-cancel-edit" class="btn btn-secondary">Cancel</button>
+                <button type="submit" class="btn btn-primary">Save Changes</button>
+            </div>
+        </form>
     </div>
 
     <div class="attempts-section">
@@ -156,6 +206,22 @@
         if (e.target === modal) {
             modal.classList.remove('active');
         }
+    });
+
+    // Edit mode functionality
+    const btnEdit = document.getElementById('btn-edit-route');
+    const btnCancelEdit = document.getElementById('btn-cancel-edit');
+    const viewSection = document.querySelector('.route-detail-card:not(#edit-form-section)');
+    const editSection = document.getElementById('edit-form-section');
+
+    btnEdit.addEventListener('click', function() {
+        viewSection.style.display = 'none';
+        editSection.style.display = 'block';
+    });
+
+    btnCancelEdit.addEventListener('click', function() {
+        viewSection.style.display = 'block';
+        editSection.style.display = 'none';
     });
 </script>
 {% endblock %}

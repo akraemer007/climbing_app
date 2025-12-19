@@ -2,7 +2,7 @@ from flask import Blueprint, render_template, redirect, url_for, flash, request,
 from flask_login import login_required, current_user
 from app import db
 from app.models import Route, Attempt, UserRoute
-from app.forms import RouteForm, AttemptForm
+from app.forms import RouteForm, RouteEditForm, AttemptForm
 from datetime import date
 
 bp = Blueprint('main', __name__)
@@ -219,7 +219,59 @@ def route_detail(id):
     attempt_form = AttemptForm()
     attempt_form.route_id.data = route.id
 
-    return render_template('route_detail.html', route=route, attempts=attempts, attempt_form=attempt_form, is_project=is_project)
+    # Create edit form pre-populated with route data
+    edit_form = RouteEditForm(obj=route)
+    edit_form.is_project.data = is_project
+
+    return render_template('route_detail.html', route=route, attempts=attempts, attempt_form=attempt_form, edit_form=edit_form, is_project=is_project)
+
+
+@bp.route('/routes/<int:id>/edit', methods=['POST'])
+@login_required
+def route_edit(id):
+    """Edit route details"""
+    route = Route.query.get_or_404(id)
+    form = RouteEditForm()
+
+    if form.validate_on_submit():
+        # Update route fields
+        route.rope_number = form.rope_number.data
+        route.route_color = form.route_color.data
+        route.rating = form.rating.data
+        route.set_date = form.set_date.data
+        route.style = form.style.data if form.style.data else None
+        route.field_notes = form.field_notes.data
+
+        # Handle project toggle
+        user_route = UserRoute.query.filter_by(
+            user_id=current_user.id,
+            route_id=route.id
+        ).first()
+
+        if form.is_project.data:
+            if user_route:
+                user_route.is_project = True
+                user_route.project_create_date = date.today() if not user_route.project_create_date else user_route.project_create_date
+                user_route.is_wishlist = False
+            else:
+                user_route = UserRoute(
+                    user_id=current_user.id,
+                    route_id=route.id,
+                    is_project=True,
+                    project_create_date=date.today()
+                )
+                db.session.add(user_route)
+        else:
+            if user_route:
+                user_route.is_project = False
+                user_route.project_create_date = None
+
+        db.session.commit()
+        flash('Route updated successfully!', 'success')
+        return redirect(url_for('main.route_detail', id=route.id))
+
+    flash('Error updating route. Please try again.', 'error')
+    return redirect(url_for('main.route_detail', id=route.id))
 
 
 @bp.route('/routes/<int:id>/toggle-project', methods=['POST'])

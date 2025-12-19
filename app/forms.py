@@ -92,6 +92,70 @@ class RouteForm(FlaskForm):
     submit = SubmitField('Save Route')
 
 
+class RouteEditForm(FlaskForm):
+    """Form for editing existing routes"""
+
+    # Route color choices from PRD
+    ROUTE_COLOR_CHOICES = [
+        ('Red', 'Red'),
+        ('Green', 'Green'),
+        ('Yellow', 'Yellow'),
+        ('White', 'White'),
+        ('Purple', 'Purple'),
+        ('Blue', 'Blue'),
+        ('Pink', 'Pink'),
+        ('Black', 'Black'),
+        ('Other', 'Other'),
+    ]
+
+    # Rating choices from PRD (5.5 to 5.13a)
+    RATING_CHOICES = [
+        ('Not Set Yet', 'Not Set Yet'),
+        ('5.5', '5.5'),
+        ('5.6', '5.6'),
+        ('5.7', '5.7'),
+        ('5.8', '5.8'),
+        ('5.9', '5.9'),
+        ('5.10a', '5.10a'),
+        ('5.10b', '5.10b'),
+        ('5.10c', '5.10c'),
+        ('5.10d', '5.10d'),
+        ('5.11a', '5.11a'),
+        ('5.11b', '5.11b'),
+        ('5.11c', '5.11c'),
+        ('5.11d', '5.11d'),
+        ('5.12a', '5.12a'),
+        ('5.12b', '5.12b'),
+        ('5.12c', '5.12c'),
+        ('5.12d', '5.12d'),
+        ('5.13a', '5.13a'),
+        ('Other', 'Other'),
+    ]
+
+    # Style choices from PRD
+    STYLE_CHOICES = [
+        ('Overhang', 'Overhang'),
+        ('Slab', 'Slab'),
+        ('Vertical', 'Vertical'),
+        ('Crimpy', 'Crimpy'),
+        ('Juggy', 'Juggy'),
+        ('Technical', 'Technical'),
+        ('Powerful', 'Powerful'),
+        ('Endurance', 'Endurance'),
+        ('Mixed', 'Mixed'),
+        ('Unknown', 'Unknown'),
+    ]
+
+    rope_number = IntegerField('Rope Number', validators=[DataRequired(), NumberRange(min=1, max=200)])
+    route_color = SelectField('Route Color', choices=ROUTE_COLOR_CHOICES, validators=[DataRequired()])
+    rating = SelectField('Rating', choices=RATING_CHOICES, default='Not Set Yet')
+    set_date = DateField('Set Date', validators=[DataRequired()], default=date.today, format='%Y-%m-%d')
+    style = SelectMultipleField('Style', choices=STYLE_CHOICES, validators=[Optional()])
+    field_notes = TextAreaField('Field Notes', validators=[Optional()])
+    is_project = BooleanField('Mark as Project')
+    submit = SubmitField('Save Changes')
+
+
 class AttemptForm(FlaskForm):
     """Form for logging climb attempts"""
 
