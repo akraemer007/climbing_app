@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+    <title>{% block title %}Climbing Tracker{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Main Content Area -->
+    <main class="content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                        <div class="flash flash-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Bottom Navigation Tabs -->
+    <nav class="bottom-nav">
+        <a href="{{ url_for('main.log') }}" class="nav-item {% if request.endpoint == 'main.log' or request.endpoint == 'main.index' %}active{% endif %}">
+            <span class="nav-icon">📝</span>
+            <span class="nav-label">Log</span>
+        </a>
+        <a href="{{ url_for('main.routes') }}" class="nav-item {% if request.endpoint == 'main.routes' %}active{% endif %}">
+            <span class="nav-icon">🧗</span>
+            <span class="nav-label">Routes</span>
+        </a>
+        <a href="{{ url_for('main.recent') }}" class="nav-item {% if request.endpoint == 'main.recent' %}active{% endif %}">
+            <span class="nav-icon">🕐</span>
+            <span class="nav-label">Recent</span>
+        </a>
+        <a href="{{ url_for('main.stats') }}" class="nav-item {% if request.endpoint == 'main.stats' %}active{% endif %}">
+            <span class="nav-icon">📊</span>
+            <span class="nav-label">Stats</span>
+        </a>
+    </nav>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
