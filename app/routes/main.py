@@ -330,8 +330,42 @@ def log_attempt():
 @bp.route('/recent')
 @login_required
 def recent():
-    """Recent attempts page"""
-    return render_template('recent.html')
+    """Recent attempts page - display last 30 attempts"""
+    # Get last 30 attempts for current user with route details
+    recent_attempts = db.session.query(Attempt, Route).join(
+        Route, Attempt.route_id == Route.id
+    ).filter(
+        Attempt.user_id == current_user.id
+    ).order_by(
+        Attempt.attempt_date.desc()
+    ).limit(30).all()
+
+    # Build attempt data with route info, color status, and project status
+    attempts_data = []
+    for attempt, route in recent_attempts:
+        # Get attempt color status
+        if attempt.sent and attempt.takes == 0:
+            status = 'green'  # Clean send
+        elif attempt.sent:
+            status = 'yellow'  # Send with takes
+        else:
+            status = 'red'  # Failed attempt
+
+        # Check if route is a project
+        user_route = UserRoute.query.filter_by(
+            user_id=current_user.id,
+            route_id=route.id
+        ).first()
+        is_project = user_route.is_project if user_route else False
+
+        attempts_data.append({
+            'attempt': attempt,
+            'route': route,
+            'status': status,
+            'is_project': is_project
+        })
+
+    return render_template('recent.html', attempts=attempts_data)
 
 
 @bp.route('/stats')

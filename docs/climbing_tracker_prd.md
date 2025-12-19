@@ -253,7 +253,7 @@ Four main tabs:
 ### 3.5 Recent Tab (Recent Climbs)
 
 **Display**:
-- Shows last 20 attempts across all routes
+- Shows last 30 attempts across all routes
 - For each attempt, display:
   - Rope number (without "#" prefix)
   - Route color and rating (format: "Red - 5.10a")

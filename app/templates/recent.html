@@ -8,7 +8,50 @@
 </div>
 
 <div class="container">
-    <p class="placeholder-text">Recent climbs view will be implemented in Phase 8.</p>
-    <p class="info-text">This will show your last 20 attempts across all routes.</p>
+    {% if attempts %}
+        <div class="recent-list">
+            {% for item in attempts %}
+                <a href="{{ url_for('main.route_detail', id=item.route.id) }}" class="recent-card attempt-status-{{ item.status }} {% if item.is_project %}recent-project{% endif %}">
+                    <div class="recent-card-header">
+                        <div class="recent-card-header-left">
+                            <span class="recent-rope">Rope {{ item.route.rope_number }}</span>
+                            {% if item.is_project %}
+                                <span class="badge badge-project-small">Project</span>
+                            {% endif %}
+                        </div>
+                        <span class="recent-rating">{{ item.route.route_color }} - {{ item.route.rating }}</span>
+                    </div>
+                    <div class="recent-card-body">
+                        <div class="recent-info">
+                            <span class="recent-label">Attempted:</span>
+                            <span class="recent-value">{{ item.attempt.attempt_date.strftime('%b %d, %Y') }}</span>
+                        </div>
+                        <div class="recent-info">
+                            <span class="recent-label">Result:</span>
+                            <span class="recent-value">
+                                {% if item.attempt.sent %}
+                                    ✓ Sent ({{ item.attempt.takes }} takes)
+                                {% else %}
+                                    ✗ Failed ({{ item.attempt.takes }} takes)
+                                {% endif %}
+                            </span>
+                        </div>
+                        {% if item.attempt.attempt_notes %}
+                            <div class="recent-info">
+                                <span class="recent-label">Notes:</span>
+                                <span class="recent-value">{{ item.attempt.attempt_notes }}</span>
+                            </div>
+                        {% endif %}
+                    </div>
+                </a>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <p class="empty-text">No attempts logged yet!</p>
+            <p class="empty-subtext">Start logging attempts to see your recent climbs here.</p>
+            <a href="{{ url_for('main.log') }}" class="btn btn-primary">Quick Log</a>
+        </div>
+    {% endif %}
 </div>
 {% endblock %}

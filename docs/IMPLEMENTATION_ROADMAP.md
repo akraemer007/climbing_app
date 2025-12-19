@@ -283,13 +283,13 @@ flask shell
 
 ---
 
-## Phase 8: Recent Climbs View ✓ DO THIS EIGHTH
+## Phase 8: Recent Climbs View ✅ COMPLETED
 
-**Goal**: Display last 20 attempts across all routes
+**Goal**: Display last 30 attempts across all routes
 
 ### Tasks
 1. **Create Recent Route**
-   - `GET /recent` - show last 20 attempts
+   - `GET /recent` - show last 30 attempts
 
 2. **Recent Template**
    - Display attempt info with route details
@@ -299,10 +299,10 @@ flask shell
 3. **Query Optimization**
    - Join with routes table
    - Order by attempt_date desc
-   - Limit 20
+   - Limit 30
 
 **Success Criteria**:
-- Shows last 20 attempts
+- Shows last 30 attempts
 - Newest first
 - Colors and styling match route list
 - Can click to view route detail
