@@ -502,6 +502,87 @@ textarea:focus {
     gap: var(--spacing-sm);
 }
 
+/* Page Header Mobile Layout */
+.page-header h1 {
+    margin: 0 0 var(--spacing-md) 0;
+}
+
+.page-header-actions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+}
+
+/* New Route Button - Full width, green, prominent */
+.btn-new-route {
+    width: 100%;
+    background-color: #10b981;
+    color: #ffffff;
+    padding: 14px 20px;
+    font-size: var(--font-size-base);
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    min-height: 48px;
+    box-shadow: 0 2px 4px rgba(16, 185, 129, 0.2);
+    display: block;
+}
+
+.btn-new-route:active {
+    background-color: #059669;
+    transform: scale(0.98);
+}
+
+/* Filter Buttons Container */
+.page-header-filters {
+    display: flex;
+    gap: var(--spacing-sm);
+    justify-content: stretch;
+}
+
+/* Filter Buttons */
+.btn-filter {
+    flex: 1;
+    padding: 12px 16px;
+    font-size: var(--font-size-base);
+    font-weight: 500;
+    text-align: center;
+    text-decoration: none;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    min-height: 44px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+/* Filter Button - Inactive State */
+.btn-filter.btn-secondary {
+    background-color: #e5e7eb;
+    color: #374151;
+}
+
+.btn-filter.btn-secondary:active {
+    background-color: #d1d5db;
+    transform: scale(0.98);
+}
+
+/* Filter Button - Active State */
+.btn-filter.btn-primary {
+    background-color: #2563eb;
+    color: #ffffff;
+    box-shadow: 0 2px 4px rgba(37, 99, 235, 0.2);
+}
+
+.btn-filter.btn-primary:active {
+    background-color: #1d4ed8;
+    transform: scale(0.98);
+}
+
 /* Recent Climbs */
 .recent-list {
     display: flex;
