@@ -1,12 +1,13 @@
 """Initial schema with User, Route, Attempt, and UserRoute models
 
 Revision ID: d03104f69ccc
-Revises: 
+Revises:
 Create Date: 2025-12-19 12:37:43.211417
 
 """
 from alembic import op
 import sqlalchemy as sa
+from sqlalchemy.dialects import postgresql
 
 
 # revision identifiers, used by Alembic.
@@ -23,7 +24,7 @@ def upgrade():
     sa.Column('rope_number', sa.Integer(), nullable=False),
     sa.Column('rating', sa.String(length=20), nullable=False),
     sa.Column('set_date', sa.Date(), nullable=False),
-    sa.Column('style', sa.String(length=255), nullable=True),
+    sa.Column('style', postgresql.ARRAY(sa.String()), nullable=True),
     sa.Column('field_notes', sa.Text(), nullable=True),
     sa.Column('archived', sa.Boolean(), nullable=False),
     sa.Column('created_at', sa.DateTime(), nullable=False),
