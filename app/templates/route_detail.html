@@ -31,7 +31,7 @@
             {% if route.style %}
                 <div class="detail-row">
                     <span class="detail-label">Style:</span>
-                    <span class="detail-value">{{ route.style|join(', ') }}</span>
+                    <span class="detail-value">{{ route.style|safe_join(', ') }}</span>
                 </div>
             {% endif %}
 

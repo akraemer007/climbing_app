@@ -72,7 +72,7 @@
                         {% if item.route.style %}
                             <div class="route-info">
                                 <span class="route-label">Style:</span>
-                                <span class="route-value">{{ item.route.style|join(', ') }}</span>
+                                <span class="route-value">{{ item.route.style|safe_join(', ') }}</span>
                             </div>
                         {% endif %}
                     </div>

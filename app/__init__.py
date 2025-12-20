@@ -28,6 +28,22 @@ def create_app(config_class=Config):
     def load_user(user_id):
         return db.session.get(models.User, int(user_id))
 
+    # Register custom template filters
+    @app.template_filter('safe_join')
+    def safe_join_filter(value, separator=', '):
+        """Safely join a list or parse a PostgreSQL array string"""
+        if value is None:
+            return ''
+        if isinstance(value, list):
+            return separator.join(value)
+        if isinstance(value, str):
+            # Handle PostgreSQL array format: {item1,item2,item3}
+            if value.startswith('{') and value.endswith('}'):
+                items = value[1:-1].split(',')
+                return separator.join(items)
+            return value
+        return str(value)
+
     # Register blueprints
     from app.routes import auth, main
     app.register_blueprint(auth.bp)
